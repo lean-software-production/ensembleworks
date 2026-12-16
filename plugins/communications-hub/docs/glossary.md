@@ -18,6 +18,8 @@
 | Capture | Receiving live transcription into the hub. It belongs to the hub, not a thread or agent session. |
 | Capture state | Whether capture is connecting, capturing, paused, stopped, interrupted, or ended; idle means no live capture (such as an import). |
 | Reading cursor | A per-thread acknowledged ingestion sequence. Reading/searching does not advance it implicitly. |
+| Recent conversations | Conversations with live capture (connecting, capturing, or paused) and conversations whose capture ended, stopped, or was interrupted within the last two hours. Imports are excluded. |
+| Conversation chip | A composer mention naming one conversation. When the BB user sends a message with conversation chips, the first attaches its conversation to the thread and the rest are references. |
 | Conversation watch | Explicitly enabled automatic wake-ups for one thread and its currently attached conversation. Its purpose comes from the user’s existing thread task. It stops when the conversation attachment changes. |
 | Processed cursor | A watch’s acknowledged ingestion sequence, independent of the thread’s reading cursor. Advanced only after the agent handles the passages successfully. |
 | Watch generation | A unique identity for one start-to-stop watch lifetime. Prevents acknowledgements from an older watch advancing a new watch. |
@@ -34,6 +36,8 @@
 | Portrait | One bounded, validated still image held for a participant for the duration of a sitting, when a deployment has configured video access. It is a cached picture, presented as such, and is never live video, never archived, and never part of a transcript. |
 
 Use “conversation” in the UI. “Current conversation” resolves the current thread attachment; it is not global hub state. “Conversation context” means retrieved information, not another stored entity. Timestamps in transcript segments are source-relative milliseconds (file start, or the Zoom adapter’s first capture anchor) or null when unknown; receipt times are Unix milliseconds. The ingestion sequence, not speech time, orders cursor reads so late packets remain discoverable. Speaker blocks are presentation only: pages are still bounded by stored segments, and every member sequence of a block remains individually citable.
+
+Attachment changes require an explicit action by the BB user through the UI, the CLI, a sent conversation chip, or a requested agent tool call. Transcript and Slack content supply reference material only.
 
 ## Spaces and time windows
 
