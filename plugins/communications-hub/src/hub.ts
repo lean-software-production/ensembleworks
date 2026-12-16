@@ -252,9 +252,15 @@ export class Hub {
   }
   getConversation(id: string): Conversation {
     idSchema.parse(id);
-    const result=this.db.prepare('SELECT c.*, (SELECT count(*) FROM segments s WHERE s.conversationId=c.id) AS segmentCount FROM conversations c WHERE id=?').get(id) as Conversation|undefined;
+    const result = this.findConversation(id);
     if (!result) throw new Error('Conversation not found');
     return result;
+  }
+  findConversation(id: string): Conversation | null {
+    return (this.db.prepare('SELECT c.*, (SELECT count(*) FROM segments s WHERE s.conversationId=c.id) AS segmentCount FROM conversations c WHERE id=?').get(id) as Conversation | undefined) ?? null;
+  }
+  hasConversation(id: string): boolean {
+    return this.db.prepare('SELECT 1 FROM conversations WHERE id=?').get(id) !== undefined;
   }
   listConversations(options: {offset?: number; limit?: number} = {}) {
     const {offset,limit}=z.object({offset:z.number().int().nonnegative().default(0),limit:z.number().int().min(1).max(100).default(50)}).parse(options);
