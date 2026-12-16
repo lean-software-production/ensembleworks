@@ -218,6 +218,7 @@ export default async function plugin(bb:BbPluginApi) {
   const searchPayload=(page:TranscriptPage)=>buildSearchPayload(page,citationBase(page));
   bb.rpc.register(rpcContract,{
     'conversations.list':input=>hub.listConversations(input),
+    'conversations.recent':()=>hub.recentConversations(),
     'conversations.get':({conversationId})=>hub.getConversation(conversationId),
     'conversations.rename':({conversationId,title})=>hub.renameConversation(conversationId,title),
     'transcripts.import':importTranscript,

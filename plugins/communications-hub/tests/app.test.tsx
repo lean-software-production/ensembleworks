@@ -121,6 +121,7 @@ function handlers(
     "rooms.delete": () => ({ ...room, archivedAt: 1_700_000_200_000, sourceDeletedAt: 1_700_000_200_000 }),
     "registrants.list": () => ({ registrants: [registrant] }),
     "registrants.add": ({ name, email }) => ({ ...registrant, id: "registrant-2", name, email }),
+    "conversations.recent": () => ({ live: [], ended: [] }),
     "conversations.list": () => ({
       conversations: [conversation],
       hasMore: false,

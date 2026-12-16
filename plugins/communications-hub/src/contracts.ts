@@ -1,6 +1,6 @@
 import { defineRpcContract } from '@get-bb/plugin-sdk';
 import { z } from 'zod';
-import { attachmentSchema, conversationSchema, registrantSchema, roomSchema, segmentSchema, watchSchema } from './domain';
+import { attachmentSchema, conversationSchema, recentConversationsSchema, registrantSchema, roomSchema, segmentSchema, watchSchema } from './domain';
 import { importFormatSchema } from './adapters/import';
 import { presenceViewSchema } from './presence/view';
 
@@ -12,6 +12,7 @@ export const readInput=z.object({conversationId:id,after:z.number().int().nonneg
 export const importInput=z.object({title:z.string().trim().min(1).max(200),format:importFormatSchema,text:z.string().min(1).max(1_000_000)}).strict();
 export const rpcContract=defineRpcContract({
   'conversations.list':{input:z.object({offset:z.number().int().nonnegative().optional(),limit:z.number().int().min(1).max(100).optional()}).strict(),output:z.object({conversations:z.array(conversationSchema),hasMore:z.boolean(),nextOffset:z.number()})},
+  'conversations.recent':{input:z.null(),output:recentConversationsSchema},
   'conversations.get':{input:z.object({conversationId:id}).strict(),output:conversationSchema},
   'conversations.rename':{input:z.object({conversationId:id,title:z.string().trim().min(1).max(200)}).strict(),output:conversationSchema},
   'transcripts.import':{input:importInput,output:conversationSchema},
