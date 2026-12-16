@@ -31,3 +31,7 @@ The hub's generic entity is Conversation. A Meeting is one synchronous kind of c
 ## Accepted extension: conversation watching (2026-09-12)
 
 Users can explicitly watch an attached conversation. Hub changes trigger batched, metadata-only wake-ups; periodic polling recovers missed signals. A separate acknowledged processed cursor and generation isolate this task from casual transcript reads and older watch lifetimes. The infrastructure leaves the task and output open-ended. The initial HTML mind-map scenario is an example only. Watch stops on detach, conversation change, archive or deletion; capture is independent. See [the watch plan](../plans/2026-09-12-conversation-watch-mvp.md) for delivery semantics and validation.
+
+## Accepted extension: conversations on the new-thread screen (2026-12-16)
+
+The new-thread screen lists live and recently ended conversations, a conversation chip in a sent message attaches the thread, and agents can list rooms and attach or detach their own thread on the user's request. This revises the rule above that attachment changes need an explicit UI/CLI action: they need an explicit action by the BB user, never transcript or Slack content. See [the design](2026-12-16-conversations-on-new-thread.md).
