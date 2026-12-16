@@ -3,9 +3,12 @@ import {
   type ChangeEvent, type FormEvent, type ReactNode,
 } from "react";
 import {
-  definePluginApp, useBbNavigate, useComposer, useRealtime, useRealtimeConnectionState, useRpc,
+  definePluginApp, useBbNavigate, useComposer, useRealtimeConnectionState, useRpc,
   type PluginNavPanelProps, type PluginThreadHeaderActionProps, type PluginThreadPanelProps,
 } from "@get-bb/plugin-sdk/app";
+import { ConversationsSection } from "./src/conversations-section";
+import { observeConversationChips } from "./src/draft-conversation-chips";
+import { useChangedSignal } from "./src/use-changed-signal";
 import type { rpcContract } from "./src/contracts";
 import type { Conversation, Registrant, Room, ThreadAttachment, TranscriptSegment } from "./src/domain";
 import { groupSegments, type SpeakerBlock } from "./src/grouping";
@@ -46,31 +49,6 @@ function StatusBox({ children }: { children: ReactNode }) {
 
 function ErrorMessage({ error }: { error: string | null }) {
   return error === null ? null : <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>;
-}
-
-/** Coalesce status-only notifications so a busy capture cannot flood RPC. */
-function useChangedSignal(refetch: () => void) {
-  const latest = useRef(refetch);
-  latest.current = refetch;
-  const last = useRef(0);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const changed = useCallback(() => {
-    const remaining = 1_000 - (Date.now() - last.current);
-    if (remaining <= 0) {
-      last.current = Date.now();
-      latest.current();
-    } else if (timer.current === null) {
-      timer.current = setTimeout(() => {
-        timer.current = null;
-        last.current = Date.now();
-        latest.current();
-      }, remaining);
-    }
-  }, []);
-  useRealtime("communications-changed", changed);
-  useEffect(() => () => {
-    if (timer.current !== null) clearTimeout(timer.current);
-  }, []);
 }
 
 type Page = {
@@ -974,6 +952,11 @@ function ThreadConversationHeader({ threadId, isCompactViewport }: PluginThreadH
 }
 
 export default definePluginApp((app) => {
+  app.slots.homepageSection({ id: "conversations", title: "Conversations", component: ConversationsSection });
+  app.composer.customize({
+    id: "conversation-chips", scopes: ["new-thread"],
+    richText: { onDraftChange: observeConversationChips },
+  });
   /**
    * The Zoom presence row, immediately above bb's sidebar footer.
    *
