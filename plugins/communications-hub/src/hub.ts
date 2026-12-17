@@ -3,6 +3,8 @@ import type Database from 'better-sqlite3';
 import { z } from 'zod';
 import { captureStateSchema, segmentInputSchema, watchSchema, type CaptureState, type Conversation, type ConversationWatch, type Registrant, type Room, type SegmentInput, type ThreadAttachment, type TranscriptSegment } from './domain';
 
+import { effectiveEndFields, endedCaptureStates, groupRecentConversations, liveCaptureStates, recentCutoff } from './recent-conversations';
+
 export const readOptionsSchema = z.object({
   after: z.number().int().nonnegative().default(0), limit: z.number().int().min(1).max(30).default(20),
   fromMs: z.number().int().nonnegative().optional(), toMs: z.number().int().nonnegative().optional(),
@@ -250,14 +252,36 @@ export class Hub {
   }
   getConversation(id: string): Conversation {
     idSchema.parse(id);
-    const result=this.db.prepare('SELECT c.*, (SELECT count(*) FROM segments s WHERE s.conversationId=c.id) AS segmentCount FROM conversations c WHERE id=?').get(id) as Conversation|undefined;
+    const result = this.findConversation(id);
     if (!result) throw new Error('Conversation not found');
     return result;
+  }
+  findConversation(id: string): Conversation | null {
+    return (this.db.prepare('SELECT c.*, (SELECT count(*) FROM segments s WHERE s.conversationId=c.id) AS segmentCount FROM conversations c WHERE id=?').get(id) as Conversation | undefined) ?? null;
+  }
+  hasConversation(id: string): boolean {
+    return this.db.prepare('SELECT 1 FROM conversations WHERE id=?').get(id) !== undefined;
   }
   listConversations(options: {offset?: number; limit?: number} = {}) {
     const {offset,limit}=z.object({offset:z.number().int().nonnegative().default(0),limit:z.number().int().min(1).max(100).default(50)}).parse(options);
     const rows=this.db.prepare('SELECT c.*, (SELECT count(*) FROM segments s WHERE s.conversationId=c.id) AS segmentCount FROM conversations c ORDER BY c.createdAt DESC,c.id LIMIT ? OFFSET ?').all(limit+1,offset) as Conversation[];
     return {conversations:rows.slice(0,limit),hasMore:rows.length>limit,nextOffset:offset+Math.min(rows.length,limit)};
+  }
+  recentConversations(now = Date.now()) {
+    const placeholders = (states: readonly CaptureState[]) => states.map(() => '?').join(',');
+    const rows = this.db.prepare(`
+      SELECT c.id, c.title, c.sourceId, c.captureState, c.roomId,
+        c.createdAt, c.captureStartedAt, c.captureEndedAt, c.lastReceivedAt,
+        (SELECT count(DISTINCT CASE
+          WHEN s.speakerId IS NOT NULL THEN 'id:' || s.speakerId
+          WHEN s.speaker IS NOT NULL THEN 'name:' || s.speaker
+        END) FROM segments s WHERE s.conversationId = c.id) AS speakerCount
+      FROM conversations c
+      WHERE c.captureState IN (${placeholders(liveCaptureStates)})
+        OR (c.captureState IN (${placeholders(endedCaptureStates)})
+          AND coalesce(${effectiveEndFields.join(', ')}) >= ?)
+    `).all(...liveCaptureStates, ...endedCaptureStates, recentCutoff(now)) as Parameters<typeof groupRecentConversations>[0];
+    return groupRecentConversations(rows, now);
   }
   appendSegments(conversationId: string, inputs: SegmentInput[]) {
     this.getConversation(conversationId);

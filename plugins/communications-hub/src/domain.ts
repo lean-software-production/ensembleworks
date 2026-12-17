@@ -20,6 +20,16 @@ export const conversationSchema = z.object({
   roomId: z.string().nullable(),
 });
 export type Conversation = z.infer<typeof conversationSchema>;
+const recentConversationSchema = z.object({
+  conversationId: z.string(), title: z.string(), source: z.string(), captureState: captureStateSchema,
+  startedAt: z.number(), endedAt: z.number().nullable(), speakerCount: z.number().int().nonnegative(),
+  roomId: z.string().nullable(),
+});
+export const recentConversationsSchema = z.object({
+  live: z.array(recentConversationSchema), ended: z.array(recentConversationSchema),
+});
+export type RecentConversation = z.infer<typeof recentConversationSchema>;
+export type RecentConversations = z.infer<typeof recentConversationsSchema>;
 /**
  * A reusable meeting that BB created and owns.
  *

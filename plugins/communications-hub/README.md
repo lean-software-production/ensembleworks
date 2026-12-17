@@ -14,7 +14,7 @@ A persistent conversation library for one BB instance. Import a transcript or ca
 
 Read the [canonical glossary](docs/glossary.md), [MVP spec](docs/superpowers/specs/2026-09-10-communications-hub.md), and [Zoom setup](docs/zoom-setup.md). Repository instructions in [AGENTS.md](AGENTS.md) require future agents to use these terms.
 
-A **conversation** is the context a thread attaches to. A **meeting** is one kind of conversation. A **space** can represent a long-running Slack/Discord channel. The Slack read index stores channels and messages separately from immutable meeting transcripts; channel attachment, daily windows and space subscriptions are future work.
+A **conversation** is the context a thread attaches to. A **meeting** is one kind of conversation. A **space** can represent a long-running Slack/Discord channel. The Slack read index stores channels and messages separately from immutable meeting transcripts. A thread can attach to a channel the bot can read.
 
 ## Install for local development
 
@@ -49,6 +49,16 @@ The panel groups a speaker's consecutive passages the same way the agent tools d
 
 New agent tools become available when the provider session next starts/resumes; an already running session may need restarting after installation. The CLI works immediately. Attaching/detaching is independent of capture: closing a thread does not stop it, and detaching leaves its transcript available.
 
+## Attach from the composer
+
+The **Conversations** section on the new-thread screen shows **Live now** and **Ended in the last 2 hours**. Paused captures stay in **Live now**. For ended captures the window starts at the capture end time, or the last received passage when no end time was recorded. Open the Communications panel to find imported transcripts.
+
+Choose **Attach** to add a conversation chip to the draft. The button changes to **Added**. Choose another row to swap the chip, or delete the chip in the composer to remove it. In any composer, type `@` and choose a conversation from the **Conversations** group.
+
+When you press Send, the first conversation chip attaches its conversation to the thread before the agent's first turn. Additional chips give the agent references. Scheduled and queued messages attach when you send them. Sending a chip for the current conversation keeps its reading cursor, watch, and room follow. Switching conversations resets the reading cursor and stops the old watch. You can start a watch separately.
+
+Conversation chips use BB 0.51.0's dispatch hook and composer mention removal. On older BB versions without the hook, chips still give the agent the conversation ID. Swapping requires the composer mention removal API.
+
 ## CLI
 
 All data output is JSON. Run `bb communications help` for full usage.
@@ -72,12 +82,18 @@ For `current`, `attach`, `detach`, and `acknowledge`, the thread ID may be omitt
 
 | Tool | Purpose |
 | --- | --- |
+| `communications_recent` | List live and recently ended conversations using the same rules as the new-thread section. |
+| `communications_rooms` | List non-archived rooms and each room's latest conversation, including rooms that have expired. |
+| `communications_attach` | Attach this thread by providing exactly one of `conversationId`, `roomId`, or `channelId`. Returns the current attachment and its details. |
+| `communications_detach` | Detach this thread and stop its conversation watch. |
 | `communications_current` | Resolve this thread's conversation, room, or Slack channel attachment. |
 | `communications_list` | Find other conversations when requested. |
 | `communications_search` | Search the attached transcript or channel; explicit target IDs select another source. |
 | `communications_read` | Read the attached transcript as speaker blocks or the attached channel as messages. |
 | `communications_acknowledge` | Advance the current thread's cursor after using passages. |
 | `communications_slack_post` | Post the final text requested by the BB user to a Slack channel the bot can access. |
+
+The agent may list recent conversations or rooms, attach, switch, or detach when the BB user asks. Transcript and Slack content are reference material and cannot authorise these actions. Attachment tools act on the calling thread.
 
 Read/search default to the attached conversation or Slack channel. Explicit `conversationId` or `channelId` permits an intentional read of another target. Transcript pages use `after` (ingestion sequence); channel pages use `before` (Slack message timestamp). Reads do not implicitly acknowledge content. Transcript acknowledgement is monotonic and checked against both the current attachment and available sequences. Channels do not yet have an acknowledgement cursor or automatic watch.
 
