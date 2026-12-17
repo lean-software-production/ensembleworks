@@ -48,7 +48,9 @@ export function recentRelativeTime(at: number, now: number): string {
   const minutes = Math.floor((now - at) / MINUTE);
   if (minutes < 1) return 'just now';
   if (minutes < 60) return `${minutes} min ago`;
-  return `${Math.floor(minutes / 60)} h ${minutes % 60} min ago`;
+  if (minutes < 24 * 60) return `${Math.floor(minutes / 60)} h ${minutes % 60} min ago`;
+  const days = Math.floor(minutes / (24 * 60));
+  return days === 1 ? '1 day ago' : `${days} days ago`;
 }
 
 export function recentTimingLabel(conversation: RecentConversation, now: number): string {

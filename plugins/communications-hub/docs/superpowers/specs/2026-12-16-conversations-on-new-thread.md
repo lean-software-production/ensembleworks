@@ -38,7 +38,7 @@ Speaker count: the number of distinct known speakers among the conversation's se
 
 - Registered with `app.slots.homepageSection({id: "conversations", title: "Conversations", component})`, where `component: ComponentType<PluginHomepageSectionProps>`.
 - Layout: a bordered list with two group headings, **Live now** and **Ended in the last 2 hours**; a group with no rows is omitted.
-- Each row: a status dot (green while live, dimmed grey once ended), the title (truncated to one line), and a meta line `<Source> · started <relative> · <n> speakers` for live rows or `<Source> · ended <relative> · <n> speakers` for ended rows. Source labels: `zoom` → Zoom, `canvas` → BB Canvas, `ensembleworks` → EnsembleWorks. Speaker text: `1 speaker`, `N speakers`, omitted when zero. Relative times: `just now` under a minute, `N min ago`, `N h M min ago`.
+- Each row: a status dot (green while live, dimmed grey once ended), the title (truncated to one line), and a meta line `<Source> · started <relative> · <n> speakers` for live rows or `<Source> · ended <relative> · <n> speakers` for ended rows. Source labels: `zoom` → Zoom, `canvas` → BB Canvas, `ensembleworks` → EnsembleWorks. Speaker text: `1 speaker`, `N speakers`, omitted when zero. Relative times: `just now` under a minute, `N min ago`, `N h M min ago` under a day, then `1 day ago` or `N days ago`.
 - Right of each row, an **Attach** button. While that conversation's chip is in the draft, the button reads **Added** and is disabled.
 - Empty state, exactly `No conversations right now.`, in the section body below the host-rendered heading.
 - If the list cannot load, the section shows the error text in place of the list, as the Communications panel does.

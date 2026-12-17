@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { createFakePluginHost } from '@get-bb/plugin-sdk/testing';
 import plugin from '../server';
 import { Hub } from '../src/hub';
+import { recentRelativeTime } from '../src/recent-conversations';
 
 const now = Date.UTC(2026, 11, 16, 12);
 const cutoff = now - 2 * 60 * 60_000;
@@ -84,4 +85,12 @@ it('returns the same recent rows through the RPC', async () => {
   } finally {
     await harness.lifecycle.dispose();
   }
+});
+
+it('switches from hours to days once a time is a day old', () => {
+  const ago = (minutes: number) => now - minutes * 60_000;
+  expect(recentRelativeTime(ago(23 * 60 + 59), now)).toBe('23 h 59 min ago');
+  expect(recentRelativeTime(ago(24 * 60), now)).toBe('1 day ago');
+  expect(recentRelativeTime(ago(47 * 60 + 59), now)).toBe('1 day ago');
+  expect(recentRelativeTime(ago(2283 * 60 + 35), now)).toBe('95 days ago');
 });
